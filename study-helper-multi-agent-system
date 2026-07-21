@@ -1,0 +1,430 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyNMEEmAg7MN/Kelz42x7niN",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/vadlurisravani627-gif/study-helper-multi-agent-system/blob/main/study-helper-multi-agent-system\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "8Ss10baStvwg",
+        "outputId": "1191ae3c-dfa1-415b-e94a-dcd8b1211db3"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Requirement already satisfied: anthropic in /usr/local/lib/python3.12/dist-packages (0.117.0)\n",
+            "Requirement already satisfied: anyio<5,>=3.5.0 in /usr/local/lib/python3.12/dist-packages (from anthropic) (4.14.2)\n",
+            "Requirement already satisfied: distro<2,>=1.7.0 in /usr/local/lib/python3.12/dist-packages (from anthropic) (1.9.0)\n",
+            "Requirement already satisfied: docstring-parser<1,>=0.15 in /usr/local/lib/python3.12/dist-packages (from anthropic) (0.18.0)\n",
+            "Requirement already satisfied: httpx<1,>=0.25.0 in /usr/local/lib/python3.12/dist-packages (from anthropic) (0.28.1)\n",
+            "Requirement already satisfied: jiter<1,>=0.4.0 in /usr/local/lib/python3.12/dist-packages (from anthropic) (0.16.0)\n",
+            "Requirement already satisfied: pydantic<3,>=1.9.0 in /usr/local/lib/python3.12/dist-packages (from anthropic) (2.13.4)\n",
+            "Requirement already satisfied: sniffio in /usr/local/lib/python3.12/dist-packages (from anthropic) (1.3.1)\n",
+            "Requirement already satisfied: typing-extensions<5,>=4.14 in /usr/local/lib/python3.12/dist-packages (from anthropic) (4.16.0)\n",
+            "Requirement already satisfied: idna>=2.8 in /usr/local/lib/python3.12/dist-packages (from anyio<5,>=3.5.0->anthropic) (3.18)\n",
+            "Requirement already satisfied: certifi in /usr/local/lib/python3.12/dist-packages (from httpx<1,>=0.25.0->anthropic) (2026.6.17)\n",
+            "Requirement already satisfied: httpcore==1.* in /usr/local/lib/python3.12/dist-packages (from httpx<1,>=0.25.0->anthropic) (1.0.9)\n",
+            "Requirement already satisfied: h11>=0.16 in /usr/local/lib/python3.12/dist-packages (from httpcore==1.*->httpx<1,>=0.25.0->anthropic) (0.16.0)\n",
+            "Requirement already satisfied: annotated-types>=0.6.0 in /usr/local/lib/python3.12/dist-packages (from pydantic<3,>=1.9.0->anthropic) (0.7.0)\n",
+            "Requirement already satisfied: pydantic-core==2.46.4 in /usr/local/lib/python3.12/dist-packages (from pydantic<3,>=1.9.0->anthropic) (2.46.4)\n",
+            "Requirement already satisfied: typing-inspection>=0.4.2 in /usr/local/lib/python3.12/dist-packages (from pydantic<3,>=1.9.0->anthropic) (0.4.2)\n"
+          ]
+        }
+      ],
+      "source": [
+        "!pip install anthropic"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "!pip install google-generativeai"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Htp-u3nduJcR",
+        "outputId": "2e1395b1-83e8-404e-bd17-09eccd863f85"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Requirement already satisfied: google-generativeai in /usr/local/lib/python3.12/dist-packages (0.8.6)\n",
+            "Requirement already satisfied: google-ai-generativelanguage==0.6.15 in /usr/local/lib/python3.12/dist-packages (from google-generativeai) (0.6.15)\n",
+            "Requirement already satisfied: google-api-core in /usr/local/lib/python3.12/dist-packages (from google-generativeai) (2.30.3)\n",
+            "Requirement already satisfied: google-api-python-client in /usr/local/lib/python3.12/dist-packages (from google-generativeai) (2.198.0)\n",
+            "Requirement already satisfied: google-auth>=2.15.0 in /usr/local/lib/python3.12/dist-packages (from google-generativeai) (2.49.0)\n",
+            "Requirement already satisfied: protobuf in /usr/local/lib/python3.12/dist-packages (from google-generativeai) (5.29.6)\n",
+            "Requirement already satisfied: pydantic in /usr/local/lib/python3.12/dist-packages (from google-generativeai) (2.13.4)\n",
+            "Requirement already satisfied: tqdm in /usr/local/lib/python3.12/dist-packages (from google-generativeai) (4.67.3)\n",
+            "Requirement already satisfied: typing-extensions in /usr/local/lib/python3.12/dist-packages (from google-generativeai) (4.16.0)\n",
+            "Requirement already satisfied: proto-plus<2.0.0dev,>=1.22.3 in /usr/local/lib/python3.12/dist-packages (from google-ai-generativelanguage==0.6.15->google-generativeai) (1.28.1)\n",
+            "Requirement already satisfied: googleapis-common-protos<2.0.0,>=1.63.2 in /usr/local/lib/python3.12/dist-packages (from google-api-core->google-generativeai) (1.75.0)\n",
+            "Requirement already satisfied: requests<3.0.0,>=2.20.0 in /usr/local/lib/python3.12/dist-packages (from google-api-core->google-generativeai) (2.32.4)\n",
+            "Requirement already satisfied: pyasn1-modules>=0.2.1 in /usr/local/lib/python3.12/dist-packages (from google-auth>=2.15.0->google-generativeai) (0.4.2)\n",
+            "Requirement already satisfied: cryptography>=38.0.3 in /usr/local/lib/python3.12/dist-packages (from google-auth>=2.15.0->google-generativeai) (49.0.0)\n",
+            "Requirement already satisfied: rsa<5,>=3.1.4 in /usr/local/lib/python3.12/dist-packages (from google-auth>=2.15.0->google-generativeai) (4.9.1)\n",
+            "Requirement already satisfied: httplib2<1.0.0,>=0.19.0 in /usr/local/lib/python3.12/dist-packages (from google-api-python-client->google-generativeai) (0.32.0)\n",
+            "Requirement already satisfied: google-auth-httplib2<1.0.0,>=0.2.0 in /usr/local/lib/python3.12/dist-packages (from google-api-python-client->google-generativeai) (0.4.0)\n",
+            "Requirement already satisfied: uritemplate<5,>=3.0.1 in /usr/local/lib/python3.12/dist-packages (from google-api-python-client->google-generativeai) (4.2.0)\n",
+            "Requirement already satisfied: annotated-types>=0.6.0 in /usr/local/lib/python3.12/dist-packages (from pydantic->google-generativeai) (0.7.0)\n",
+            "Requirement already satisfied: pydantic-core==2.46.4 in /usr/local/lib/python3.12/dist-packages (from pydantic->google-generativeai) (2.46.4)\n",
+            "Requirement already satisfied: typing-inspection>=0.4.2 in /usr/local/lib/python3.12/dist-packages (from pydantic->google-generativeai) (0.4.2)\n",
+            "Requirement already satisfied: cffi>=2.0.0 in /usr/local/lib/python3.12/dist-packages (from cryptography>=38.0.3->google-auth>=2.15.0->google-generativeai) (2.1.0)\n",
+            "Requirement already satisfied: grpcio<2.0.0,>=1.33.2 in /usr/local/lib/python3.12/dist-packages (from google-api-core[grpc]!=2.0.*,!=2.1.*,!=2.10.*,!=2.2.*,!=2.3.*,!=2.4.*,!=2.5.*,!=2.6.*,!=2.7.*,!=2.8.*,!=2.9.*,<3.0.0dev,>=1.34.1->google-ai-generativelanguage==0.6.15->google-generativeai) (1.82.1)\n",
+            "Requirement already satisfied: grpcio-status<2.0.0,>=1.33.2 in /usr/local/lib/python3.12/dist-packages (from google-api-core[grpc]!=2.0.*,!=2.1.*,!=2.10.*,!=2.2.*,!=2.3.*,!=2.4.*,!=2.5.*,!=2.6.*,!=2.7.*,!=2.8.*,!=2.9.*,<3.0.0dev,>=1.34.1->google-ai-generativelanguage==0.6.15->google-generativeai) (1.71.2)\n",
+            "Requirement already satisfied: pyparsing<4,>=3.1 in /usr/local/lib/python3.12/dist-packages (from httplib2<1.0.0,>=0.19.0->google-api-python-client->google-generativeai) (3.3.2)\n",
+            "Requirement already satisfied: pyasn1<0.7.0,>=0.6.1 in /usr/local/lib/python3.12/dist-packages (from pyasn1-modules>=0.2.1->google-auth>=2.15.0->google-generativeai) (0.6.4)\n",
+            "Requirement already satisfied: charset_normalizer<4,>=2 in /usr/local/lib/python3.12/dist-packages (from requests<3.0.0,>=2.20.0->google-api-core->google-generativeai) (3.4.9)\n",
+            "Requirement already satisfied: idna<4,>=2.5 in /usr/local/lib/python3.12/dist-packages (from requests<3.0.0,>=2.20.0->google-api-core->google-generativeai) (3.18)\n",
+            "Requirement already satisfied: urllib3<3,>=1.21.1 in /usr/local/lib/python3.12/dist-packages (from requests<3.0.0,>=2.20.0->google-api-core->google-generativeai) (2.5.0)\n",
+            "Requirement already satisfied: certifi>=2017.4.17 in /usr/local/lib/python3.12/dist-packages (from requests<3.0.0,>=2.20.0->google-api-core->google-generativeai) (2026.6.17)\n",
+            "Requirement already satisfied: pycparser in /usr/local/lib/python3.12/dist-packages (from cffi>=2.0.0->cryptography>=38.0.3->google-auth>=2.15.0->google-generativeai) (3.0)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from getpass import getpass\n",
+        "api_key = getpass(\"Paste your Gemini API key here: \")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Bkb6IjH6uRFa",
+        "outputId": "222b012e-b260-47dc-ec48-3fed425803a4"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Paste your Gemini API key here: ··········\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import google.generativeai as genai\n",
+        "\n",
+        "genai.configure(api_key=api_key)\n",
+        "model = genai.GenerativeModel(\"gemini-flash-lite-latest\")\n",
+        "\n",
+        "def ask_claude(prompt):\n",
+        "    response = model.generate_content(prompt)\n",
+        "    return response.text"
+      ],
+      "metadata": {
+        "id": "iwomp7aEuX3-"
+      },
+      "execution_count": 8,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "class Agent:\n",
+        "    def __init__(self, name, role_instructions):\n",
+        "        self.name = name\n",
+        "        self.role_instructions = role_instructions\n",
+        "\n",
+        "    def act(self, user_input):\n",
+        "        full_prompt = f\"{self.role_instructions}\\n\\nTask: {user_input}\"\n",
+        "        response = model.generate_content(full_prompt)\n",
+        "        return response.text"
+      ],
+      "metadata": {
+        "id": "QJEbl9ICvJPQ"
+      },
+      "execution_count": 16,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "question_agent = Agent(\n",
+        "    name=\"Question Generator\",\n",
+        "    role_instructions=\"You are an expert teacher. Generate one clear practice question for the given topic.\"\n",
+        ")\n",
+        "\n",
+        "grader_agent = Agent(\n",
+        "    name=\"Grader\",\n",
+        "    role_instructions=\"You are a strict but fair grader. Given a question and a student's answer, say if it's correct and explain briefly why.\"\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "CgpUn72kwML-"
+      },
+      "execution_count": 18,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "question = question_agent.act(\"Binary Trees\")\n",
+        "print(question)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 121
+        },
+        "id": "NOW_BkOMwUZh",
+        "outputId": "a7433172-6b89-46df-f2c6-3b854b82ed9c"
+      },
+      "execution_count": 20,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "**Topic:** Binary Trees\n",
+            "\n",
+            "**Question:** \n",
+            "Write a recursive function in Python (or your preferred language) that calculates the maximum depth (or height) of a given binary tree. \n",
+            "\n",
+            "*Definition:* The maximum depth is the number of nodes along the longest path from the root node down to the farthest leaf node.\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "question = question_agent.act(\"Binary Trees\")\n",
+        "print(\"QUESTION:\")\n",
+        "print(question)\n",
+        "\n",
+        "your_answer = input(\"\\nYour answer: \")\n",
+        "\n",
+        "grading_prompt = f\"Question: {question}\\n\\nStudent's answer: {your_answer}\"\n",
+        "feedback = grader_agent.act(grading_prompt)\n",
+        "\n",
+        "print(\"\\nFEEDBACK:\")\n",
+        "print(feedback)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 297
+        },
+        "id": "eiCnI3bDwX7n",
+        "outputId": "fc5b9d51-7322-46be-d02b-7e854d442df2"
+      },
+      "execution_count": 22,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "QUESTION:\n",
+            "**Topic:** Binary Trees\n",
+            "\n",
+            "**Question:** \n",
+            "Write a recursive function in Python (or your preferred language) that calculates the maximum depth (or height) of a given binary tree. The maximum depth is defined as the number of nodes along the longest path from the root node down to the farthest leaf node. \n",
+            "\n",
+            "*(Optional/Bonus constraint: Try to explain the time and space complexity of your solution.)*\n",
+            "\n",
+            "Your answer: The root is A since it's first in preorder. Left subtree has D, B, E with B as root, D left child and E right child. Right subtree has F, C with C as root and F as left child. Postorder traversal is D, E, B, F, C, A.\n",
+            "\n",
+            "FEEDBACK:\n",
+            "**Grade:** Incorrect\n",
+            "\n",
+            "**Explanation:** \n",
+            "The student's answer completely misses the prompt. Instead of writing a recursive function to calculate the maximum depth (height) of a binary tree, the student provided a manual traversal and tree structure analysis based on some unprovided traversal sequence. It does not answer the programming question asked.\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "explainer_agent = Agent(\n",
+        "    name=\"Explainer\",\n",
+        "    role_instructions=\"You are a patient tutor. Given a question and why the student's answer was wrong, explain the correct concept in simple, encouraging terms with a small example.\"\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "108yhfPGwl4F"
+      },
+      "execution_count": 24,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "question = question_agent.act(\"Binary Trees\")\n",
+        "print(\"QUESTION:\")\n",
+        "print(question)\n",
+        "\n",
+        "your_answer = input(\"\\nYour answer: \")\n",
+        "\n",
+        "grading_prompt = f\"Question: {question}\\n\\nStudent's answer: {your_answer}\"\n",
+        "feedback = grader_agent.act(grading_prompt)\n",
+        "print(\"\\nFEEDBACK:\")\n",
+        "print(feedback)\n",
+        "\n",
+        "if \"incorrect\" in feedback.lower():\n",
+        "    explain_prompt = f\"Question: {question}\\n\\nWhy the student was wrong: {feedback}\"\n",
+        "    explanation = explainer_agent.act(explain_prompt)\n",
+        "    print(\"\\nEXPLANATION:\")\n",
+        "    print(explanation)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 1000
+        },
+        "id": "3UWN4VQnwzKb",
+        "outputId": "ec7a3125-6b28-45bd-8e9b-7b15e3006b40"
+      },
+      "execution_count": 25,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "QUESTION:\n",
+            "**Topic:** Binary Trees\n",
+            "\n",
+            "**Practice Question:**\n",
+            "\n",
+            "Given the root of a binary tree, write a function to determine if it is **height-balanced**. \n",
+            "\n",
+            "*(A height-balanced binary tree is defined as a binary tree in which the left and right subtrees of every node differ in height by no more than 1.)*\n",
+            "\n",
+            "* **Function Signature (Python):**\n",
+            "  ```python\n",
+            "  class TreeNode:\n",
+            "      def __init__(self, val=0, left=None, right=None):\n",
+            "          self.val = val\n",
+            "          self.left = left\n",
+            "          self.right = right\n",
+            "\n",
+            "  def isBalanced(root: TreeNode) -> bool:\n",
+            "      pass\n",
+            "  ```\n",
+            "\n",
+            "**Teacher's Note:** Try to solve this in $O(N)$ time complexity by computing the heights of the subtrees bottom-up, rather than recalculating the height for every node top-down.\n",
+            "\n",
+            "Your answer: anything\n",
+            "\n",
+            "FEEDBACK:\n",
+            "**Grade:** Incorrect\n",
+            "\n",
+            "**Explanation:** The student provided a placeholder (\"anything\") instead of an actual solution, code, or explanation to the problem. Therefore, the answer cannot be considered correct.\n",
+            "\n",
+            "EXPLANATION:\n",
+            "Hello there! Don't worry at all—leaving a placeholder happens when a problem looks a bit tricky, and we are here to learn together! \n",
+            "\n",
+            "Let's break down this concept step-by-step so you feel totally confident tackling it.\n",
+            "\n",
+            "### The Core Concept: What makes a tree \"balanced\"?\n",
+            "\n",
+            "Imagine a binary tree like a family tree or a company organizational chart. For every single person (node) in this tree, we want to look at their left branch and their right branch. \n",
+            "\n",
+            "To be **height-balanced**, the height of the left side and the height of the right side for *every single node* cannot have a difference greater than **1**. If even one node has a left side that is way taller than its right side, the whole tree is considered unbalanced.\n",
+            "\n",
+            "### The \"Bottom-Up\" Trick ($O(N)$ Time)\n",
+            "\n",
+            "The teacher's note mentioned doing this **bottom-up**. \n",
+            "* **Top-down** means checking the height of every node by starting from the root and going down, which causes us to repeatedly calculate the same heights over and over (like walking down the same flight of stairs multiple times). \n",
+            "* **Bottom-up** means we start at the very bottom leaves of the tree and work our way up to the root. As we go up, we do two things at once:\n",
+            "  1. Check if the current subtree is balanced.\n",
+            "  2. Calculate its height so the parent node can use it.\n",
+            "\n",
+            "If any subtree is unbalanced, we can immediately pass a \"flag\" (like `-1`) all the way up, saving us a lot of time!\n",
+            "\n",
+            "### A Quick Example\n",
+            "\n",
+            "Imagine a small tree:\n",
+            "```text\n",
+            "    1\n",
+            "   / \n",
+            "  2   \n",
+            " /\n",
+            "3\n",
+            "```\n",
+            "* Node `3` has no children, so its height is `0`.\n",
+            "* Node `2` has a left child (`3`) of height `1`, and no right child (height `0`). The difference is $1 - 0 = 1$. That's allowed! Node `2` has a height of `2`.\n",
+            "* Node `1` has a left child (`2`) of height `2`, and no right child (height `0`). The difference is $2 - 0 = 2$. \n",
+            "* Since **2 is greater than 1**, this tree is **not** balanced!\n",
+            "\n",
+            "---\n",
+            "\n",
+            "### Let's try writing the code together!\n",
+            "\n",
+            "Here is a great structure for the bottom-up approach in Python. Can you see how it returns `-1` if things get out of balance?\n",
+            "\n",
+            "```python\n",
+            "def isBalanced(root: TreeNode) -> bool:\n",
+            "    \n",
+            "    # Helper function that returns the height of a node, \n",
+            "    # or -1 if the subtree is unbalanced.\n",
+            "    def get_height(node) -> int:\n",
+            "        if not node:\n",
+            "            return 0\n",
+            "        \n",
+            "        left_height = get_height(node.left)\n",
+            "        if left_height == -1: return -1  # Left side is already broken!\n",
+            "        \n",
+            "        right_height = get_height(node.right)\n",
+            "        if right_height == -1: return -1 # Right side is already broken!\n",
+            "        \n",
+            "        # If the difference in height is more than 1, it's unbalanced\n",
+            "        if abs(left_height - right_height) > 1:\n",
+            "            return -1\n",
+            "            \n",
+            "        # Otherwise, return the actual height of this node\n",
+            "        return max(left_height, right_height) + 1\n",
+            "\n",
+            "    # If our helper doesn't return -1, the tree is balanced!\n",
+            "    return get_height(root) != -1\n",
+            "```\n",
+            "\n",
+            "Take a look at this code, and whenever you're ready, let me know if you have any questions about how the recursion works! You've got this!\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
